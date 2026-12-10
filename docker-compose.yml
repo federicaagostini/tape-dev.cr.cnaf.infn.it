@@ -55,16 +55,14 @@ services:
       opa:
         condition: service_started
 
-    environment:
-      - TZ=Europe/Rome
-      - X509_VOMS_DIR=/vomsdir
+    env_file:
+    - ./nginx/storm.env
 
     volumes:
       - /etc/pki/ca-trust/extracted/pem/tls-ca-bundle-all.pem:/etc/pki/ca-trust/extracted/pem/tls-ca-bundle-all.pem:ro
       - /etc/grid-security/vomsdir/:/vomsdir
       - ./nginx/htpasswd:/etc/nginx/.htpasswd
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/storm.conf:/etc/nginx/conf.d/storm.conf
       - ../hostcert.pem:/etc/storm/hostcert.pem
       - ../hostkey.pem:/etc/storm/hostkey.pem
 
