@@ -3,18 +3,27 @@ storage-areas:
   root: /tmp/disk/test.vo
   access-point: /test.vo
   policies:
-  - description: Stage and archiveinfo aperations allowed to xfer roles of test.vo
+  - description: Stage aperations allowed to xfer roles of test.vo
     principals:
     - fqan: /test.vo/xfers/Role=NULL/Capability=NULL
     - fqan: /test.vo/xfers
     - x509-subject: CN=Federica Agostini fagostin@infn.it,O=Istituto Nazionale di Fisica Nucleare,C=IT,DC=tcs,DC=terena,DC=org
+  - description: Stage operations allowed to profile scope
+    actions:
+    - stage
+    principals:
+    - jwt-scope:
+        iss: https://iam-dev.cloud.cnaf.infn.it/
+        scope: profile
+
 - name: dteam
   root: /tmp/disk/dteam
   access-point: /dteam
   policies:
-  - description: Stage and archiveinfo aperations allowed to xfer roles of dteam
+  - description: Stage aperations allowed to cern group of dteam
     principals:
-    - fqan: /dteam
+    - fqan: /dteam/cern
+    - fqan: /dteam/cern/Role=NULL/Capability=NULL
     - x509-subject: CN=Federica Agostini fagostin@infn.it,O=Istituto Nazionale di Fisica Nucleare,C=IT,DC=tcs,DC=terena,DC=org
 
 oauth:
