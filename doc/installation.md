@@ -77,7 +77,7 @@ and run it (requires sudo mode)
 
 ## Setup SA
 
-Create a physical volume expected by the docker compose where we will add the `dteam` and `test.vo` folder
+Create a physical volume where we will add the `dteam` and `test.vo` folder
 both for disk and tape (requires sudo mode):
 
 ```bash
@@ -201,7 +201,19 @@ SHELL=/bin/bash
 
 ## Start Service
 
-To start the service, enter in the `git` folder and issue the docker compose command
+### Systemd
+
+To start the service with systemd, issue the command
+
+```bash
+systemctl start storm-tape.target
+```
+
+This requires intallation with RPM, following the proper [documentation](../rpm/README.md).
+
+### Docker
+
+To start the service using docker, enter in the `git` folder and issue the docker compose command
 
 ```bash
 cd /etc/storm/tape-dev.cr.cnaf.infn.it

@@ -1,0 +1,6 @@
+[Unit]
+Description=StoRM Tape bundle
+Wants=storm-nginx.service storm-opa.service storm-tape.service
+
+[Install]
+WantedBy=multi-user.target

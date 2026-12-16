@@ -1,0 +1,14 @@
+[Unit]
+Description=StoRM Tape - The StoRM implementation of the WLCG Tape REST API
+Documentation=https://baltig.infn.it/cnafsd/storm-tape
+Wants=network-online.target
+PartOf=storm-tape.target
+
+[Service]
+Type=simple 
+ExecStart=/sbin/storm-tape -c /etc/storm/storm-tape.conf
+User=almalinux
+Group=almalinux
+WorkingDirectory=/home/almalinux
+
+[Install]
