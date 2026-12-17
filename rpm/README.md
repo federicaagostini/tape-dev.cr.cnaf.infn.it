@@ -15,7 +15,7 @@ curl https://baltig.infn.it/cnafsd/storm-tape-authz/-/raw/main/yum.repos.d/storm
 curl https://baltig.infn.it/cnafsd/storm-tape-authz/-/raw/main/yum.repos.d/opa.repo -o /etc/yum.repos.d/opa.repo
 ```
 
-and install the `storm-tape-authz` package with
+and install the `storm-tape-authz` and `storm-webdav` package with
 
 ```bash
 dnf update
@@ -62,16 +62,35 @@ curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it
 
 ### StoRM WebDAV
 
-Add a symlink to the StoRM WebDAV property files
+#### Certificate for TLS
+
+Copy the certificate/key from the one deployed with the main installation and set the proper permissions for the `storm` user
+
+```bash
+mkdir -p /etc/grid-security/storm-webdav
+cp /etc/storm/hostcert.pem /etc/grid-security/storm-webdav/hostcert.pem
+cp /etc/storm/hostkey.pem /etc/grid-security/storm-webdav/hostkey.pem
+chown -R storm:storm /etc/grid-security/storm-webdav
+```
+
+#### SA permissions
+
+Modify the Storage Area permissions such that the `storm` group can write into the SAs
+
+```bash
+chown -R almalinux:storm /storage/disk
+chown -R almalinux:storm /storage/tape
+chmod -R 775 /storage/disk
+chmod -R 775 /storage/tape
+```
+
+#### Configuration
+
+Add a symlink to the StoRM WebDAV necessary files
 
 ```bash
 ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/storm-webdav/application-issuers.yml /etc/storm/webdav/config/application-issuers.yml
 ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/storm-webdav/application-policies.yml /etc/storm/webdav/config/application-policies.yml
-```
-
-Add a symlink to the WLCG Tape REST API file
-
-```bash
 ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/storm-webdav/wlcg-tape-rest-api.json /etc/storm/webdav/wlcg-tape-rest-api.json
 ```
 
@@ -85,25 +104,15 @@ curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it
 Modify the following environment variables to the unit file `/etc/systemd/system/storm-webdav.service.d/storm-webdav.conf ` (below the _Service_ section)
 
 ```bash
-Environment="STORM_WEBDAV_USER=almalinux"
 Environment="STORM_WEBDAV_JVM_OPTS=-Xms2048m -Xmx2048m -Dspring.profiles.active=policies,issuers"
 Environment="STORM_WEBDAV_HOSTNAME_0=tape-dev.cr.cnaf.infn.it"
 Environment="STORM_WEBDAV_HTTPS_PORT=8444"
-Environment="STORM_WEBDAV_CERTIFICATE_PATH=/etc/storm/hostcert.pem"
-Environment="STORM_WEBDAV_PRIVATE_KEY_PATH=/etc/storm/hostkey.pem"
 Environment="STORM_WEBDAV_AUTHZ_SERVER_ENABLE=true"
 Environment="STORM_WEBDAV_AUTHZ_SERVER_ISSUER=https://tape-dev.cr.cnaf.infn.it:8444"
 Environment="STORM_WEBDAV_REQUIRE_CLIENT_CERT=false"
 ```
 
-and add in the same file the secrets you have saved into `/etc/storm/tape-dev.cr.cnaf.infn.it/storm-webdav/webdav-secrets` and also
-
-```
-Environment="JAVA_HOME=/usr/lib/jvm/java-21-openjdk-21.0.13.1.2-1.2.el9.alma.1.x86_64"
-Environment="PATH=/usr/lib/jvm/java-21-openjdk-21.0.13.1.2-1.2.el9.alma.1.x86_64/bin:/usr/bin:/bin"
-```
-
-Modify the unit `/usr/lib/systemd/system/storm-webdav.service` such that the `almalinux` user runs the service.
+and add in the same file the secrets you have saved into `/etc/storm/tape-dev.cr.cnaf.infn.it/storm-webdav/webdav-secrets`.
 
 ## Run
 
