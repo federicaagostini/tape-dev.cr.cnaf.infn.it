@@ -37,27 +37,22 @@ curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it
 
 ### NGINX
 
-Download the proper NGINX configuration
+Add symlinks to the proper NGINX configurations
 
 ```bash
-curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it/refs/heads/main/rpm/nginx/nginx.conf -o /etc/storm/nginx/nginx.conf
-curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it/refs/heads/main/rpm/nginx/mime.types -o /etc/storm/nginx/mime.types
+ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/rpm/nginx/nginx.conf /etc/storm/nginx/nginx.conf
+ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/rpm/nginx/mime.types /etc/storm/nginx/mime.types
 mkdir /etc/storm/nginx/conf.d
-curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it/refs/heads/main/rpm/nginx/storm.conf -o /etc/storm/nginx/conf.d/storm.conf
-```
-
-Add a symlink to the `htpasswd` file created during the main installation
-
-```bash
+ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/rpm/nginx/storm.conf /etc/storm/nginx/conf.d/storm.conf
 ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/nginx/htpasswd /etc/storm/nginx/htpasswd
 ```
 
-### StoRM Tape
+### StoRM Tape and OPA
 
-Download the proper Storm Tape configuration (shared with OPA)
+Add a symlink for the StoRM Tape and OPA (shared) configuration
 
 ```bash
-curl https://raw.githubusercontent.com/federicaagostini/tape-dev.cr.cnaf.infn.it/refs/heads/main/rpm/storm-tape/storm-tape.conf -o /etc/storm/storm-tape.conf
+ln -s /etc/storm/tape-dev.cr.cnaf.infn.it/rpm/storm-tape/storm-tape.conf /etc/storm/storm-tape.conf
 ```
 
 ### StoRM WebDAV
@@ -125,6 +120,19 @@ setsebool -P httpd_can_network_connect on
 Enable the `storm-tape-authz` target file, which will start all the required services with
 
 ```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now storm-tape.target
+systemctl daemon-reload
+systemctl enable --now storm-tape.target
+```
+
+Enable the `storm-webdav` unit with
+
+```bash
+systemctl enable --now storm-webdav
+```
+
+If you want to switch to the docker deployment, please sto the services
+
+```bash
+systeclt stop storm-tape.target
+systemctl stop storm-webdav
 ```
